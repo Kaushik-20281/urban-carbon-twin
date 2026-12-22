@@ -1,0 +1,274 @@
+{
+  "source": "ODIAC2025",
+  "unit": "tonnes CO2 per grid cell per month",
+  "data_type": "modeled historical emissions",
+  "model": "Ridge regression with lagged year-over-year ratios",
+  "validation_period": "2024-07 to 2024-09",
+  "test_period": "2024-10 to 2024-12",
+  "test_examples": 15,
+  "training_examples_before_validation": 20,
+  "validation_metrics": {
+    "Ridge regression": {
+      "mae": 0.36981791770084177,
+      "rmse": 0.39202209410726174
+    },
+    "Previous month": {
+      "mae": 46.802073533333335,
+      "rmse": 79.93519332379434
+    },
+    "Same month last year": {
+      "mae": 51.61284266666665,
+      "rmse": 54.38122036975676
+    },
+    "Seasonal growth baseline": {
+      "mae": 0.15787499296512428,
+      "rmse": 0.22865656884647545
+    }
+  },
+  "test_metrics": {
+    "Ridge regression": {
+      "mae": 0.19428681282057975,
+      "rmse": 0.24567135970341672
+    },
+    "Previous month": {
+      "mae": 92.668096,
+      "rmse": 104.5990423981161
+    },
+    "Same month last year": {
+      "mae": 53.02092726666664,
+      "rmse": 55.98280662671649
+    },
+    "Seasonal growth baseline": {
+      "mae": 0.24494453483022577,
+      "rmse": 0.2600319346298201
+    }
+  },
+  "selected_method": "Seasonal growth baseline",
+  "test_best_method": "Ridge regression",
+  "test_predictions": [
+    {
+      "month": "2024-10",
+      "area": "Gandhipuram",
+      "actual": 1904.378581,
+      "predictions": {
+        "Ridge regression": 1903.7936380226954,
+        "Previous month": 1995.086507,
+        "Same month last year": 1827.748851,
+        "Seasonal growth baseline": 1904.0232160642945
+      }
+    },
+    {
+      "month": "2024-10",
+      "area": "Ukkadam",
+      "actual": 831.96961,
+      "predictions": {
+        "Ridge regression": 831.714032117385,
+        "Previous month": 871.597315,
+        "Same month last year": 798.492198,
+        "Seasonal growth baseline": 831.8143104773588
+      }
+    },
+    {
+      "month": "2024-10",
+      "area": "Peelamedu",
+      "actual": 1261.721842,
+      "predictions": {
+        "Ridge regression": 1261.3343114631405,
+        "Previous month": 1321.819234,
+        "Same month last year": 1210.951803,
+        "Seasonal growth baseline": 1261.4863829873823
+      }
+    },
+    {
+      "month": "2024-10",
+      "area": "Singanallur",
+      "actual": 783.449498,
+      "predictions": {
+        "Ridge regression": 783.2088301468165,
+        "Previous month": 820.766179,
+        "Same month last year": 751.924479,
+        "Seasonal growth baseline": 783.3032730131147
+      }
+    },
+    {
+      "month": "2024-10",
+      "area": "RS Puram",
+      "actual": 1343.636281,
+      "predictions": {
+        "Ridge regression": 1343.2236617871379,
+        "Previous month": 1407.635437,
+        "Same month last year": 1289.57018,
+        "Seasonal growth baseline": 1343.3856830810232
+      }
+    },
+    {
+      "month": "2024-11",
+      "area": "Gandhipuram",
+      "actual": 2025.490031,
+      "predictions": {
+        "Ridge regression": 2025.314399254226,
+        "Previous month": 1904.378581,
+        "Same month last year": 1944.415609,
+        "Seasonal growth baseline": 2025.936679602197
+      }
+    },
+    {
+      "month": "2024-11",
+      "area": "Ukkadam",
+      "actual": 884.879751,
+      "predictions": {
+        "Ridge regression": 884.8031023015943,
+        "Previous month": 831.96961,
+        "Same month last year": 849.460688,
+        "Seasonal growth baseline": 885.0749939396298
+      }
+    },
+    {
+      "month": "2024-11",
+      "area": "Peelamedu",
+      "actual": 1341.962738,
+      "predictions": {
+        "Ridge regression": 1341.8463507480772,
+        "Previous month": 1261.721842,
+        "Same month last year": 1288.247884,
+        "Seasonal growth baseline": 1342.258617664474
+      }
+    },
+    {
+      "month": "2024-11",
+      "area": "Singanallur",
+      "actual": 833.274002,
+      "predictions": {
+        "Ridge regression": 833.2017773567203,
+        "Previous month": 783.449498,
+        "Same month last year": 799.920517,
+        "Seasonal growth baseline": 833.4578072481537
+      }
+    },
+    {
+      "month": "2024-11",
+      "area": "RS Puram",
+      "actual": 1429.086578,
+      "predictions": {
+        "Ridge regression": 1428.9627712131864,
+        "Previous month": 1343.636281,
+        "Same month last year": 1371.884542,
+        "Seasonal growth baseline": 1429.401728236511
+      }
+    },
+    {
+      "month": "2024-12",
+      "area": "Gandhipuram",
+      "actual": 2245.843628,
+      "predictions": {
+        "Ridge regression": 2245.9890954408547,
+        "Previous month": 2025.490031,
+        "Same month last year": 2156.275716,
+        "Seasonal growth baseline": 2246.1838645142184
+      }
+    },
+    {
+      "month": "2024-12",
+      "area": "Ukkadam",
+      "actual": 981.146088,
+      "predictions": {
+        "Ridge regression": 981.2097006058275,
+        "Previous month": 884.879751,
+        "Same month last year": 942.016439,
+        "Seasonal growth baseline": 981.2947011624707
+      }
+    },
+    {
+      "month": "2024-12",
+      "area": "Peelamedu",
+      "actual": 1487.955221,
+      "predictions": {
+        "Ridge regression": 1488.0517178483003,
+        "Previous month": 1341.962738,
+        "Same month last year": 1428.613251,
+        "Seasonal growth baseline": 1488.1807869944391
+      }
+    },
+    {
+      "month": "2024-12",
+      "area": "Singanallur",
+      "actual": 923.926092,
+      "predictions": {
+        "Ridge regression": 923.9860151335336,
+        "Previous month": 833.274002,
+        "Same month last year": 887.078486,
+        "Seasonal growth baseline": 924.0661095798858
+      }
+    },
+    {
+      "month": "2024-12",
+      "area": "RS Puram",
+      "actual": 1584.557363,
+      "predictions": {
+        "Ridge regression": 1584.660127574772,
+        "Previous month": 1429.086578,
+        "Same month last year": 1521.362752,
+        "Seasonal growth baseline": 1584.7974247036473
+      }
+    }
+  ],
+  "projection_month": "2025-01",
+  "projections": [
+    {
+      "area": "Gandhipuram",
+      "december_2024": 2245.843628,
+      "projection": 2135.7628341472223,
+      "method_predictions": {
+        "Ridge regression": 2135.9714667237595,
+        "Previous month": 2245.843628,
+        "Same month last year": 2050.585124,
+        "Seasonal growth baseline": 2135.7628341472223
+      }
+    },
+    {
+      "area": "Ukkadam",
+      "december_2024": 981.146088,
+      "projection": 933.0548549965995,
+      "method_predictions": {
+        "Ridge regression": 933.1460596416854,
+        "Previous month": 981.146088,
+        "Same month last year": 895.84316,
+        "Seasonal growth baseline": 933.0548549965995
+      }
+    },
+    {
+      "area": "Peelamedu",
+      "december_2024": 1487.955221,
+      "projection": 1415.02248185361,
+      "method_predictions": {
+        "Ridge regression": 1415.1608221106417,
+        "Previous month": 1487.955221,
+        "Same month last year": 1358.589183,
+        "Seasonal growth baseline": 1415.02248185361
+      }
+    },
+    {
+      "area": "Singanallur",
+      "december_2024": 923.926092,
+      "projection": 878.6394775547351,
+      "method_predictions": {
+        "Ridge regression": 878.7253825696268,
+        "Previous month": 923.926092,
+        "Same month last year": 843.597972,
+        "Seasonal growth baseline": 878.6394775547351
+      }
+    },
+    {
+      "area": "RS Puram",
+      "december_2024": 1584.557363,
+      "projection": 1506.8896009048174,
+      "method_predictions": {
+        "Ridge regression": 1507.0369253332942,
+        "Previous month": 1584.557363,
+        "Same month last year": 1446.792501,
+        "Seasonal growth baseline": 1506.8896009048174
+      }
+    }
+  ],
+  "limitations": "One-month-ahead rolling evaluation using preceding known months. The five sites share inventory assumptions and are not independent sensor observations. January 2025 is beyond this archive, not a live forecast or a validated observation."
+}

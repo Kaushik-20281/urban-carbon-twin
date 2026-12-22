@@ -1,0 +1,39 @@
+# Node / Vite
+node_modules/
+dist/
+.vite/
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local demo database (recreated from demo.csv)
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-journal
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials.json
+secrets.json
+
+# Local output and logs
+*.log
+verification_report.txt
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
