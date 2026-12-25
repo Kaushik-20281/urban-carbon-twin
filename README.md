@@ -102,7 +102,7 @@ npm install
 npm run dev -- --port 5173
 ```
 
-Open http://localhost:5173 in your browser. The API is served at http://127.0.0.1:8000. Interactive API documentation is at http://127.0.0.1:8000/docs.
+Open https://urban-carbon-twin-d5q8.vercel.app?utm_source=chatgpt.com in your browser.
 
 ### Verify the system
 
