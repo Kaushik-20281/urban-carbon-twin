@@ -25,6 +25,11 @@ def read_csv():
 
 DB = Path(__file__).resolve().with_name('carbon_demo.sqlite3')
 
+# UCT_VERCEL_V1: writable, temporary demo storage on serverless instances.
+import os as _uct_os
+if _uct_os.environ.get('VERCEL') or _uct_os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
+    DB = Path('/tmp/urban_carbon_twin_demo.sqlite3')
+
 def initialise():
     with closing(sqlite3.connect(DB)) as db, db:
         db.execute("BEGIN IMMEDIATE")
@@ -249,6 +254,21 @@ def hotspot_intelligence(
 ):
     return analyse_hotspots(month, cutoff_percent)
     
+
+# Historical archive: one browser request instead of 24, cached per worker.
+from functools import lru_cache as _uct_cache
+
+@_uct_cache(maxsize=1)
+def _uct_historical_archive():
+    months = [f"{y}-{m:02}" for y in (2023, 2024) for m in range(1, 13)]
+    records = [emissions(month=m) for m in months]
+    return {"source": "ODIAC2025", "months": records}
+
+@app.get("/api/emissions-history")
+def uct_emissions_history():
+    return _uct_historical_archive()
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app,host="127.0.0.1",port=8000)

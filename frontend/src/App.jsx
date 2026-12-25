@@ -3,6 +3,9 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
+// UCT_VERCEL_V1: production uses same-origin routing.
+const UCT_API_BASE = import.meta.env.DEV ? 'http://127.0.0.1:8000' : ''
+
 // Approximate neighbourhood reference points, not instrument positions.
 const pointsByName = {
   Gandhipuram: [11.021,76.9663],
@@ -124,21 +127,28 @@ function WeatherPanel() {
 
     async function loadWeather() {
       try {
-        const response = await fetch(
-          'http://127.0.0.1:8000/api/weather',
-          { signal: controller.signal, cache: 'no-store' }
-        )
-        if (!response.ok) throw new Error('Weather API unavailable')
-        const data = await response.json()
-        if (data.status !== 'success' || !data.time) {
-          throw new Error('Invalid weather response')
+        let data
+        try {
+          const url = 'https://api.open-meteo.com/v1/forecast?latitude=11.0168&longitude=76.9558&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,surface_pressure,cloud_cover&timezone=Asia%2FKolkata&wind_speed_unit=kmh'
+          const direct = await fetch(url, {signal: AbortSignal.any([controller.signal, AbortSignal.timeout(9000)])})
+          if (!direct.ok) throw Error('Weather service unavailable')
+          const result = await direct.json()
+          const c = result.current
+          if (!c?.time || !Number.isFinite(c.temperature_2m)) throw Error('Invalid weather data')
+          data = {status:'success', source:'Open-Meteo', time:c.time,
+            temperature:c.temperature_2m, humidity:c.relative_humidity_2m,
+            wind_speed:c.wind_speed_10m, wind_direction:c.wind_direction_10m,
+            pressure:c.surface_pressure, cloud_cover:c.cloud_cover}
+        } catch {
+          if (controller.signal.aborted) return
+          const response = await fetch(UCT_API_BASE + '/api/weather', {signal:controller.signal,cache:'no-store'})
+          if (!response.ok) throw Error('Weather service unavailable')
+          data = await response.json()
         }
-        if (active) {
-          setWeather(data)
-          setMessage('')
-        }
+        if (data.status !== 'success' || !data.time) throw Error('Invalid weather response')
+        if (active) {setWeather(data);setMessage('')}
       } catch {
-        if (active) setMessage('Weather unavailable. Check the Python server and internet connection.')
+        if (active) setMessage('Weather unavailable. The weather provider or connection may be temporarily unavailable. Try Refresh weather.')
       } finally {
         clearTimeout(timeout)
       }
@@ -261,16 +271,18 @@ function HistoricalEmissions(){
     async function load(){
       try{
         const records={}
-        for(let start=0;start<months.length;start+=6){
-          await Promise.all(months.slice(start,start+6).map(async m=>{
-            const r=await fetch('http://127.0.0.1:8000/api/emissions?month='+m,{signal:controller.signal})
-            if(!r.ok) throw Error('API unavailable')
-            const d=await r.json()
-            if(d.source!=='ODIAC2025'||d.month!==m||!Array.isArray(d.locations)||d.locations.length!==5||
-               new Set(d.locations.map(a=>a.area)).size!==5||
-               d.locations.some(a=>!pointsByName[a.area]||!Number.isFinite(a.latitude)||!Number.isFinite(a.longitude)||!Number.isFinite(a.tonnes_co2)||a.tonnes_co2<0))throw Error('Invalid emissions data')
-            records[m]=d.locations
-          }))
+        const response = await fetch(UCT_API_BASE + '/api/emissions-history',{signal:controller.signal})
+        if (!response.ok) throw Error('Historical archive unavailable')
+        const archive = await response.json()
+        if (archive.source!=='ODIAC2025'||!Array.isArray(archive.months)||archive.months.length!==months.length) throw Error('Invalid archive')
+        for (const m of months) {
+          const matches=archive.months.filter(row=>row.month===m)
+          if(matches.length!==1) throw Error('Missing or duplicate month')
+          const d=matches[0]
+          if(d.source!=='ODIAC2025'||!Array.isArray(d.locations)||d.locations.length!==5||
+             new Set(d.locations.map(a=>a.area)).size!==5||
+             d.locations.some(a=>!pointsByName[a.area]||!Number.isFinite(a.latitude)||!Number.isFinite(a.longitude)||!Number.isFinite(a.tonnes_co2)||a.tonnes_co2<0))throw Error('Invalid emissions data')
+          records[m]=d.locations
         }
         if(active){setData(records);setStatus('120 emissions estimates loaded')}
       }catch{
@@ -328,7 +340,7 @@ function ForecastPanel(){
     setMessage('Training and evaluating models…')
     async function load(){
       try{
-        const response=await fetch('http://127.0.0.1:8000/api/forecast',{signal:controller.signal,cache:'no-store'})
+        const response=await fetch(UCT_API_BASE + '/api/forecast',{signal:controller.signal,cache:'no-store'})
         if(!response.ok) throw Error('Forecast API unavailable')
         const d=await response.json()
         const methods=Object.keys(d.test_metrics||{})
@@ -526,7 +538,7 @@ function DigitalTwin(){
     setRows([]);setStatus('Loading emissions…')
     async function load(){
       try{
-        const response=await fetch('http://127.0.0.1:8000/api/emissions?month='+month,{signal:controller.signal})
+        const response=await fetch(UCT_API_BASE + '/api/emissions?month='+month,{signal:controller.signal})
         if(!response.ok)throw Error()
         const d=await response.json()
         if(d.month!==month||d.source!=='ODIAC2025'||!Array.isArray(d.locations)||d.locations.length!==5||
@@ -599,7 +611,7 @@ function ScenarioLab(){
     const timer=setTimeout(()=>controller.abort(),15000)
     async function load(){
       try{
-        const r=await fetch('http://127.0.0.1:8000/api/emissions?month='+month,{signal:controller.signal})
+        const r=await fetch(UCT_API_BASE + '/api/emissions?month='+month,{signal:controller.signal})
         if(!r.ok)throw Error()
         const result=await r.json()
         if(result.source!=='ODIAC2025'||result.month!==month||!Array.isArray(result.locations)||result.locations.length!==5||
@@ -666,7 +678,7 @@ function HotspotIntelligence(){
     const deadline=setTimeout(()=>controller.abort(),30000)
     const timer=setTimeout(async()=>{
       try{
-        const response=await fetch('http://127.0.0.1:8000/api/hotspot-intelligence?month='+month+'&cutoff_percent='+cutoff,{signal:controller.signal})
+        const response=await fetch(UCT_API_BASE + '/api/hotspot-intelligence?month='+month+'&cutoff_percent='+cutoff,{signal:controller.signal})
         if(!response.ok)throw Error('API returned '+response.status)
         const d=await response.json()
         if(d.source!=='ODIAC2025'||d.month!==month||d.relative_cutoff_percent!==cutoff||
@@ -723,7 +735,7 @@ export default function App() {
     let active = true
     const timeout = setTimeout(()=>controller.abort(),5000)
     const get = async path => {
-      const response = await fetch('http://127.0.0.1:8000/api/'+path,{signal:controller.signal,cache:'no-store'})
+      const response = await fetch(UCT_API_BASE + '/api/'+path,{signal:controller.signal,cache:'no-store'})
       if(!response.ok) throw Error('API unavailable')
       return response.json()
     }
